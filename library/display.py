@@ -18,7 +18,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-from library import config
+from library import brightness, config
 from library.lcd.lcd_comm import Orientation
 from library.lcd.lcd_comm_rev_a import LcdCommRevA
 from library.lcd.lcd_comm_rev_b import LcdCommRevB
@@ -136,13 +136,16 @@ class Display:
         # Turn screen on in case it was turned off previously
         self.lcd.ScreenOn()
 
-        # Set brightness
-        self.lcd.SetBrightness(config.CONFIG_DATA["display"]["BRIGHTNESS"])
+        # Set brightness: BRIGHTNESS, or the one for this time of day when it follows the sun
+        self.lcd.SetBrightness(brightness.current())
 
         # Set backplate RGB LED color (for supported HW only)
         self.lcd.SetBackplateLedColor(config.THEME_DATA['display'].get("DISPLAY_RGB_LED", (255, 255, 255)))
 
     def turn_off(self):
+        # No more brightness changes for a display turned off: they could light it again
+        brightness.turned_off()
+
         # Turn screen off
         self.lcd.ScreenOff()
 

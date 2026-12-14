@@ -43,6 +43,7 @@ config:
   # You need to subscribe to the 3.0 OneCallAPI that has 1000 free daily calls
   WEATHER_API_KEY: ""
   # Location from which to display the weather. Use for example https://www.latlong.net/ to get latitude/longitude
+  # Also where the sun is looked at, for BRIGHTNESS_FOLLOW_SUN
   WEATHER_LATITUDE: 45.75
   WEATHER_LONGITUDE: 4.85
   # Units used to display temperatures (metric - °C, imperial - °F, standard - °K)
@@ -67,6 +68,14 @@ display:
   # Set this as the desired %, 0 being completely dark and 100 being max brightness
   # Warning: revision A display can get hot at high brightness!
   BRIGHTNESS: 1
+
+  # Brightness that follows the sun: true/false
+  # When true, BRIGHTNESS is the daytime brightness and BRIGHTNESS_NIGHT the night one: the display moves
+  # from one to the other around sunrise and sunset (sun from 6 degrees above the horizon to 6 below, about
+  # an hour), at the place given by WEATHER_LATITUDE / WEATHER_LONGITUDE above.
+  # The three brightness keys are read again when this file changes: no restart needed for them.
+  BRIGHTNESS_FOLLOW_SUN: false
+  BRIGHTNESS_NIGHT: 5
 
   # Display reverse: true/false
   # Set to true to reverse display orientation (landscape <-> reverse landscape, portrait <-> reverse portrait)
