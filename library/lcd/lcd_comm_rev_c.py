@@ -121,9 +121,10 @@ class SubRevision(Enum):
     REV_8INCH = 3
 
 
-# Seconds to wait for a sleeping device to wake up. 15 was not enough for a 5" (rom 88): it takes 10 to 15 s
-# from a normal sleep, and more right after a USB reset, so a start could give up just before the screen
-# answered. The wait ends as soon as the screen is up, so a longer limit costs nothing.
+# Seconds to wait for a sleeping device to wake up. A 5" (rom 88) takes 10 to 14 s, too close to the 15 it
+# used to be. The wait ends as soon as the screen is up, so a longer limit costs nothing.
+# If the data port appears and still is not found, something else took it: a SPICE client (virt-viewer)
+# auto-redirects newly plugged USB devices into its VM while its window has the focus.
 WAKE_RETRIES = 40
 
 
