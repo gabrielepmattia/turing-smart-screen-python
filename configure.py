@@ -167,6 +167,8 @@ weather_lang_map = {"sq": "Albanian", "af": "Afrikaans", "ar": "Arabic", "az": "
                     "ua": "Ukrainian", "vi": "Vietnamese", "zu": "Zulu"}
 
 MAIN_DIRECTORY = Path(__file__).resolve().parent
+# Same rule as library/config.py: TURING_SCREEN_CONFIG, if set, names the file.
+CONFIG_PATH = Path(os.environ.get("TURING_SCREEN_CONFIG") or MAIN_DIRECTORY / "config.yaml")
 THEMES_DIR = MAIN_DIRECTORY / "res/themes"
 VERSION_FILE = MAIN_DIRECTORY / "version.txt"
 
@@ -420,7 +422,7 @@ class TuringConfigWindow:
             self.theme_author.place(x=10, y=self.theme_preview_img.height() + 15)
 
     def load_config_values(self):
-        with open(MAIN_DIRECTORY / "config.yaml", "rt", encoding='utf8') as stream:
+        with open(CONFIG_PATH, "rt", encoding='utf8') as stream:
             self.config, ind, bsi = ruamel.yaml.util.load_yaml_guess_indent(stream)
 
         # Check if theme is valid
@@ -537,7 +539,7 @@ class TuringConfigWindow:
         self.config['display']['DISPLAY_REVERSE'] = [k for k, v in reverse_map.items() if v == self.orient_cb.get()][0]
         self.config['display']['BRIGHTNESS'] = int(self.brightness_slider.get())
 
-        with open(MAIN_DIRECTORY / "config.yaml", "w", encoding='utf-8') as file:
+        with open(CONFIG_PATH, "w", encoding='utf-8') as file:
             ruamel.yaml.YAML().dump(self.config, file)
 
     def save_additional_config(self, ping: str, api_key: str, lat: str, long: str, unit: str, lang: str):
@@ -548,7 +550,7 @@ class TuringConfigWindow:
         self.config['config']['WEATHER_UNITS'] = unit
         self.config['config']['WEATHER_LANGUAGE'] = lang
 
-        with open(MAIN_DIRECTORY / "config.yaml", "w", encoding='utf-8') as file:
+        with open(CONFIG_PATH, "w", encoding='utf-8') as file:
             ruamel.yaml.YAML().dump(self.config, file)
 
     def on_theme_change(self, e=None):

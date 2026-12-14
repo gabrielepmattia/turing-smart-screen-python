@@ -11,6 +11,15 @@ In `config.yaml`:
 - `ETH: enp39s0` — active Ethernet interface (for network stats)
 - `CPU_FAN: nct6797/fan2` — CPU fan source (best guess; change if the value looks wrong)
 
+The program reads `config.yaml` from the project folder, unless the environment
+variable `TURING_SCREEN_CONFIG` names another file (`configure.py` honours it
+too). On gpm's PCs the configuration lives in the `gpm-pcs-common` repo, one
+file per machine (`hosts/<hostname>/turing-screen.yaml`): its
+`optional/turing-screen` component installs the service with
+`TURING_SCREEN_CONFIG=~/.config/turing-smart-screen/config.yaml`, a link to that
+file, plus the suspend hook and the recovery timer described below. The
+`config.yaml` here stays as the default for a plain `venv/bin/python main.py`.
+
 ## Manual start
 
 From the project folder:
