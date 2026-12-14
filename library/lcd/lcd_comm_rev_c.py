@@ -121,7 +121,10 @@ class SubRevision(Enum):
     REV_8INCH = 3
 
 
-WAKE_RETRIES = 15
+# Seconds to wait for a sleeping device to wake up. 15 was not enough for a 5" (rom 88): it takes 10 to 15 s
+# from a normal sleep, and more right after a USB reset, so a start could give up just before the screen
+# answered. The wait ends as soon as the screen is up, so a longer limit costs nothing.
+WAKE_RETRIES = 40
 
 
 # This class is for Turing Smart Screen 2.1" / 2.8" / 5" / 8" screens
