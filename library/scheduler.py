@@ -26,6 +26,7 @@ import time
 from datetime import timedelta
 from functools import wraps
 
+import library.brightness as brightness
 import library.config as config
 import library.stats as stats
 
@@ -183,6 +184,15 @@ def WeatherStats():
 def PingStats():
     # logger.debug("Refresh Ping data")
     stats.Ping.stats()
+
+
+@async_job("Brightness")
+@schedule(timedelta(seconds=2).total_seconds())
+def Brightness():
+    # Follow the sun, and pick up a brightness changed in the configuration
+    if not STOPPING:
+        from library.display import display
+        brightness.update(display.lcd)
 
 
 @async_job("Queue_Handler")

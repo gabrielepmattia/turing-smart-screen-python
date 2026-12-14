@@ -238,6 +238,7 @@ if __name__ == "__main__":
     scheduler.CustomStats(); time.sleep(0.25)
     scheduler.WeatherStats(); time.sleep(0.25)
     scheduler.PingStats(); time.sleep(0.25)
+    scheduler.Brightness()
 
     # OS-specific tasks
     if tray_icon and platform.system() == "Darwin":  # macOS-specific
