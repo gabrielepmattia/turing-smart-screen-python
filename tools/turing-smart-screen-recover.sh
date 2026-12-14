@@ -72,6 +72,16 @@ for d in glob.glob('/sys/bus/usb/devices/*'):
 PY
 }
 
+# --usb-only: just the USB reset, leaving the service alone. For the service's
+# own stop: the screen is supposed to go to sleep a second after ScreenOff, but
+# it does not always, and a restart that opens it then leaves it silent (see
+# gpm-pcs-common, optional/turing-screen/wait-off).
+if [ "${1:-}" = "--usb-only" ]; then
+    echo "turing-smart-screen-recover: USB reset only"
+    reset_screen_usb
+    exit 0
+fi
+
 # Only act if the unit is up: respect a deliberate manual stop. A frozen service
 # is still "active" (the process never dies), so this still fires on a real freeze.
 state="$(sc show -p ActiveState --value "$SERVICE_UNIT" 2>/dev/null)"
