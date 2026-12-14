@@ -74,12 +74,31 @@ for d in glob.glob('/sys/bus/usb/devices/*'):
 PY
 }
 
+# Set before sleep when the service was already stopped (screen turned off on
+# purpose, e.g. from the desktop menu): at resume it is left off. /run is a
+# tmpfs, so a flag left behind by a sleep that never resumed dies with the boot.
+WAS_OFF="/run/turing-smart-screen.was-off"
+
 case "$1" in
     pre)
         # Block suspend until the screen has been turned off cleanly.
-        sc stop "$SERVICE_UNIT"
+        # "activating" counts as on: between two attempts of Restart=always
+        # (the rev C port re-enumerating) the unit is meant to be running.
+        case "$(sc show -p ActiveState --value "$SERVICE_UNIT" 2>/dev/null)" in
+            inactive|failed)
+                touch "$WAS_OFF"
+                ;;
+            *)
+                rm -f "$WAS_OFF"
+                sc stop "$SERVICE_UNIT"
+                ;;
+        esac
         ;;
     post)
+        if [ -e "$WAS_OFF" ]; then
+            rm -f "$WAS_OFF"
+            exit 0
+        fi
         # Recover a possibly-hung screen, then start fresh. Type=simple unit:
         # start returns as soon as the process is forked; the program itself
         # waits for the display to re-enumerate.
