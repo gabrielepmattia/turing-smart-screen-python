@@ -38,7 +38,11 @@ def load_yaml(configfile):
 PATH = sys.path[0]
 MAIN_DIRECTORY = Path(__file__).parent.parent.resolve()
 FONTS_DIR = str(MAIN_DIRECTORY / "res" / "fonts") + "/"
-CONFIG_DATA = load_yaml(MAIN_DIRECTORY / "config.yaml")
+# config.yaml next to main.py, unless TURING_SCREEN_CONFIG names another file:
+# that lets the configuration live outside the checkout (e.g. in a dotfiles
+# repo, one file per machine) while the checkout stays clean.
+CONFIG_PATH = Path(os.environ.get("TURING_SCREEN_CONFIG") or MAIN_DIRECTORY / "config.yaml")
+CONFIG_DATA = load_yaml(CONFIG_PATH)
 THEME_DEFAULT = load_yaml(MAIN_DIRECTORY / "res/themes/default.yaml")
 THEME_DATA = None
 
