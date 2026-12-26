@@ -79,8 +79,32 @@ PY
 # tmpfs, so a flag left behind by a sleep that never resumed dies with the boot.
 WAS_OFF="/run/turing-smart-screen.was-off"
 
+# Pending wake-up after the suspend half of suspend-then-hibernate (see post).
+WAKE_UNIT="turing-smart-screen-wake"
+
+# Recover a possibly-hung screen, then start fresh. Type=simple unit: start
+# returns as soon as the process is forked; the program itself waits for the
+# display to re-enumerate.
+wake_screen() {
+    reset_screen_usb
+    sleep 1
+    sc start "$SERVICE_UNIT"
+}
+
 case "$1" in
+    wake)
+        wake_screen
+        ;;
     pre)
+        # A wake-up still pending means the screen was on before the suspend:
+        # cancel it, and remember to turn the screen on at the next resume.
+        if systemctl is-active --quiet "$WAKE_UNIT.timer" ||
+            [ "$(systemctl show -p ActiveState --value "$WAKE_UNIT.service" 2>/dev/null)" = activating ]; then
+            systemctl stop "$WAKE_UNIT.timer" "$WAKE_UNIT.service" 2>/dev/null
+            rm -f "$WAS_OFF"
+            sc stop "$SERVICE_UNIT"
+            exit 0
+        fi
         # Block suspend until the screen has been turned off cleanly.
         # "activating" counts as on: between two attempts of Restart=always
         # (the rev C port re-enumerating) the unit is meant to be running.
@@ -99,12 +123,19 @@ case "$1" in
             rm -f "$WAS_OFF"
             exit 0
         fi
-        # Recover a possibly-hung screen, then start fresh. Type=simple unit:
-        # start returns as soon as the process is forked; the program itself
-        # waits for the display to re-enumerate.
-        reset_screen_usb
-        sleep 1
-        sc start "$SERVICE_UNIT"
+        # suspend-then-hibernate: when the RTC ends the suspend, "post" is
+        # followed at once by the "pre" of the hibernation. Waking the screen
+        # here makes it re-enumerate ~10 s later, while the kernel preallocates
+        # the hibernation image, and kernels 7.2+ deadlock on a USB device
+        # added in that window (session lost on 2026-12-25 and 2026-12-26,
+        # https://github.com/CachyOS/linux-cachyos/issues/1253). So wait 5 s:
+        # if it was the user who woke the machine, the screen comes back.
+        if [ "$2" = suspend-then-hibernate ] &&
+            systemd-run --quiet --collect --unit="$WAKE_UNIT" --on-active=5 \
+                --timer-property=AccuracySec=1s --service-type=oneshot "$(realpath "$0")" wake; then
+            exit 0
+        fi
+        wake_screen
         ;;
 esac
 
